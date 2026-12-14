@@ -1,4 +1,5 @@
-# 🤖 Strand Support: Enterprise Customer Support Agent with Bedrock AgentCore
+# Strand Support
+
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Amazon Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-FF9900.svg)](https://aws.amazon.com/bedrock/)
@@ -6,29 +7,23 @@
 [![Architecture](https://img.shields.io/badge/Architecture-Event--Driven%20MCP-green.svg)](#system-architecture)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-An end-to-end, production-ready AI Customer Support Agent architecture developed phase-by-phase using **Strands Agents SDK** and **Amazon Bedrock AgentCore** services. The system handles complex multi-turn customer dialogues with short/long-term memory persistence, decoupled tool execution via Model Context Protocol (MCP), JWT-authenticated serverless agent runtime, automated evaluations, and a modern Streamlit web frontend.
+I built this support agent around a common follow-up question. If a customer asks about a pair of headphones and then asks “Can I return them?”, the agent needs to identify the product and look up the right policy. For a later conversation, it may also need to remember preferences like low latency for gaming.
 
----
+## System architecture
 
-## 🏛️ System Architecture
-
-The project evolves incrementally from a local prototype to a distributed, cloud-native enterprise system:
+The Streamlit app signs customers in with Cognito and sends messages to AgentCore Runtime. The Strands agent uses Amazon Nova 2 Lite to decide which tools to call.
 
 <p align="center">
   <img src="images/architecture_phase6_streamlit.png" alt="End-to-End Architecture" width="95%"/>
 </p>
 
-### Key Architectural Pillars
-- **Agent Framework**: [Strands Agents SDK](https://github.com/awslabs/strands-agents) running Amazon Nova 2 Lite with function calling and custom event hooks.
-- **Contextual Memory**: **Bedrock AgentCore Memory** implementing user preference extraction and semantic conversation recall with 90-day retention.
-- **Tool Sharing & Governance**: **Bedrock AgentCore Gateway** hosting microservices (Order RMA, Warranty Validation, Live Web Search, Knowledge Base RAG) exposed over standard **Model Context Protocol (MCP)**.
-- **Enterprise Security**: **Amazon Cognito User Pools** with OAuth2 JWT Bearer token authentication and fine-grained authorization across Gateway and Runtime endpoints.
-- **Serverless Execution**: **Bedrock AgentCore Runtime** running containerized agent workloads with auto-scaling and sub-second cold starts.
-- **Full-Stack Interface**: Real-time streaming **Streamlit** customer portal with user session state management and rich markdown formatting.
+### Where the agent gets its answers
 
----
+- Product details and return policies come from local Python tools.
+- Technical support uses a Bedrock knowledge base. Web search and warranty lookup run through AgentCore Gateway over MCP.
+- AgentCore Memory keeps customer context across conversations. CloudWatch traces help distinguish a slow model response from a slow tool call.
 
-## 🚀 Development Phases Overview
+## Notebooks
 
 The system was built across six structured phases, each addressing a core layer of agentic software engineering:
 
@@ -37,7 +32,7 @@ The system was built across six structured phases, each addressing a core layer 
 | **01** | **Agent Prototype** | [`01_agent_prototype.ipynb`](notebooks/01_agent_prototype.ipynb) | Built core Strands agent with Amazon Nova 2 Lite, local tool calling (returns, specifications), and Knowledge Base RAG integration. |
 | **02** | **Memory Persistence** | [`02_agentcore_memory.ipynb`](notebooks/02_agentcore_memory.ipynb) | Integrated Bedrock AgentCore Memory via lifecycle hooks (`MessageAddedEvent`, `AfterInvocationEvent`) to capture preferences and semantic facts across sessions. |
 | **03** | **Gateway & MCP Tools** | [`03_agentcore_gateway.ipynb`](notebooks/03_agentcore_gateway.ipynb) | Decoupled local tools into serverless Lambda targets behind Bedrock AgentCore Gateway; integrated OpenAPI specifications and Cedar policy enforcement. |
-| **04** | **Production Runtime** | [`04_agentcore_runtime.ipynb`](notebooks/04_agentcore_runtime.ipynb) | Containerized agent application with `BedrockAgentCoreApp`, configured ECR deployment, and integrated AWS OpenTelemetry tracing. |
+| **04** | **AgentCore Runtime** | [`04_agentcore_runtime.ipynb`](notebooks/04_agentcore_runtime.ipynb) | Containerized agent application with `BedrockAgentCoreApp`, configured ECR deployment, and integrated AWS OpenTelemetry tracing. |
 | **05** | **Agent Evaluations** | [`05_agentcore_evals.ipynb`](notebooks/05_agentcore_evals.ipynb) | Designed automated evaluation pipelines using AgentCore Evaluations to track response accuracy, hallucination rate, and helpfulness metrics. |
 | **06** | **Frontend Application** | [`06_frontend_integration.ipynb`](notebooks/06_frontend_integration.ipynb) | Built and deployed a full-featured Streamlit customer support portal with Cognito authentication and streaming SSE agent responses. |
 
@@ -47,7 +42,7 @@ The system was built across six structured phases, each addressing a core layer 
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 ```
 strand-agents/
@@ -78,7 +73,7 @@ strand-agents/
 │   ├── 01_agent_prototype.ipynb          # Phase 1: Local prototype
 │   ├── 02_agentcore_memory.ipynb         # Phase 2: Memory integration
 │   ├── 03_agentcore_gateway.ipynb        # Phase 3: AgentCore Gateway & MCP
-│   ├── 04_agentcore_runtime.ipynb        # Phase 4: Production Runtime deployment
+│   ├── 04_agentcore_runtime.ipynb        # Phase 4: AgentCore Runtime deployment
 │   ├── 05_agentcore_evals.ipynb          # Phase 5: Evaluation pipelines
 │   ├── 06_frontend_integration.ipynb     # Phase 6: Web UI integration
 │   ├── 07_teardown_cleanup.ipynb         # Automated resource teardown
@@ -96,7 +91,7 @@ strand-agents/
 
 ---
 
-## ⚡ Getting Started
+## Getting Started
 
 ### 1. Prerequisites
 - **AWS Account** with access to Amazon Bedrock models (`global.amazon.nova-2-lite-v1:0` enabled under Bedrock Model Access).
@@ -150,9 +145,9 @@ Log in with your configured Cognito user credentials to interact with your live 
 
 ---
 
-## 🔬 Core Technologies & Standards
+## Core Technologies & Standards
 
-- **[Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/)**: Serverless framework for enterprise generative AI agents.
+- **[Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/)**: Managed services for running agents and connecting tools.
 - **[Strands Agents](https://github.com/awslabs/strands-agents)**: Lightweight agentic framework with native tool use and extensible lifecycle event hooks.
 - **[Model Context Protocol (MCP)](https://modelcontextprotocol.io/)**: Open protocol for secure bidirectional tool invocation.
 - **[OpenTelemetry](https://opentelemetry.io/)**: CloudWatch GenAI distributed trace emission.
@@ -160,7 +155,7 @@ Log in with your configured Cognito user credentials to interact with your live 
 
 ---
 
-## 🧹 Teardown
+## Teardown
 
 To tear down all provisioned cloud resources and avoid ongoing AWS charges:
 
